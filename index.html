@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual Video Player Viewer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1a1a2e;
+            color: #f1f1f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #2d4059;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #b8b8b8;
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            background-color: #162447;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .url-input-group {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .url-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4cc9f0;
+        }
+        
+        .url-input-container {
+            display: flex;
+        }
+        
+        .url-input-container input {
+            flex: 1;
+            padding: 12px 15px;
+            background-color: #0f3460;
+            border: 1px solid #2d4059;
+            border-radius: 5px 0 0 5px;
+            color: #f1f1f1;
+            font-size: 0.95rem;
+        }
+        
+        .url-input-container input:focus {
+            outline: none;
+            border-color: #4cc9f0;
+        }
+        
+        .url-input-container button {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .url-input-container button:hover {
+            background-color: #3a56d4;
+        }
+        
+        .frames-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            height: 75vh;
+            margin-bottom: 25px;
+        }
+        
+        .frame-wrapper {
+            flex: 1;
+            min-width: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            background-color: #0f3460;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .frame-header {
+            background-color: #162447;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .frame-title {
+            font-weight: 600;
+            color: #f1f1f1;
+        }
+        
+        .frame-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .frame-btn {
+            background-color: #2d4059;
+            border: none;
+            color: #f1f1f1;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .frame-btn:hover {
+            background-color: #3a56d4;
+        }
+        
+        .frame {
+            flex: 1;
+            border: none;
+            background-color: white;
+        }
+        
+        .swap-btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .swap-btn {
+            background-color: #4cc9f0;
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .swap-btn:hover {
+            background-color: #3db8dd;
+            transform: scale(1.05);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #2d4059;
+            color: #b8b8b8;
+            font-size: 0.9rem;
+        }
+        
+        .instructions {
+            background-color: #162447;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .frames-container {
+                flex-direction: column;
+                height: 120vh;
+            }
+            
+            .frame-wrapper {
+                height: 50%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-columns"></i> Dual Video Player Viewer</h1>
+            <p class="subtitle">Compare and view two video players side by side</p>
+        </header>
+        
+        <div class="instructions">
+            <p><i class="fas fa-info-circle"></i> Enter URLs in the fields below and click "Load" to embed websites. Currently loading two video player instances.</p>
+        </div>
+        
+        <div class="controls">
+            <div class="url-input-group">
+                <label for="url1"><i class="fas fa-video"></i> Left Video Player</label>
+                <div class="url-input-container">
+                    <input type="text" id="url1" placeholder="https://example.com" value="https://chedexstore.github.io/single-playlist-video-player/">
+                    <button id="load1">Load</button>
+                </div>
+            </div>
+            
+            <div class="swap-btn-container">
+                <button class="swap-btn" id="swapSites">
+                    <i class="fas fa-exchange-alt"></i> Swap Players
+                </button>
+            </div>
+            
+            <div class="url-input-group">
+                <label for="url2"><i class="fas fa-video"></i> Right Video Player</label>
+                <div class="url-input-container">
+                    <input type="text" id="url2" placeholder="https://example.com" value="https://chedexstore.github.io/single-playlist-video-player-1/">
+                    <button id="load2">Load</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="frames-container">
+            <div class="frame-wrapper">
+                <div class="frame-header">
+                    <div class="frame-title" id="title1">Left Frame - Video Player 1</div>
+                    <div class="frame-actions">
+                        <button class="frame-btn" id="reload1" title="Reload"><i class="fas fa-redo"></i></button>
+                        <button class="frame-btn" id="fullscreen1" title="Fullscreen"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+                <iframe class="frame" id="frame1" src="https://chedexstore.github.io/single-playlist-video-player/"></iframe>
+            </div>
+            
+            <div class="frame-wrapper">
+                <div class="frame-header">
+                    <div class="frame-title" id="title2">Right Frame - Video Player 2</div>
+                    <div class="frame-actions">
+                        <button class="frame-btn" id="reload2" title="Reload"><i class="fas fa-redo"></i></button>
+                        <button class="frame-btn" id="fullscreen2" title="Fullscreen"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+                <iframe class="frame" id="frame2" src="https://chedexstore.github.io/single-playlist-video-player-1/"></iframe>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Dual Video Player Viewer &copy; 2023 | Compare two video player instances side by side</p>
+        </footer>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const urlInput1 = document.getElementById('url1');
+        const urlInput2 = document.getElementById('url2');
+        const loadBtn1 = document.getElementById('load1');
+        const loadBtn2 = document.getElementById('load2');
+        const frame1 = document.getElementById('frame1');
+        const frame2 = document.getElementById('frame2');
+        const reloadBtn1 = document.getElementById('reload1');
+        const reloadBtn2 = document.getElementById('reload2');
+        const fullscreenBtn1 = document.getElementById('fullscreen1');
+        const fullscreenBtn2 = document.getElementById('fullscreen2');
+        const swapBtn = document.getElementById('swapSites');
+        const title1 = document.getElementById('title1');
+        const title2 = document.getElementById('title2');
+        
+        // Load URL into frame
+        function loadUrl(frameNum, url) {
+            const frame = frameNum === 1 ? frame1 : frame2;
+            const title = frameNum === 1 ? title1 : title2;
+            
+            // Validate URL
+            let validUrl = url.trim();
+            if (!validUrl.startsWith('http://') && !validUrl.startsWith('https://')) {
+                validUrl = 'https://' + validUrl;
+            }
+            
+            // Update URL input
+            if (frameNum === 1) {
+                urlInput1.value = validUrl;
+            } else {
+                urlInput2.value = validUrl;
+            }
+            
+            // Update title
+            const domain = new URL(validUrl).hostname;
+            const playerName = frameNum === 1 ? 'Video Player 1' : 'Video Player 2';
+            title.textContent = `${frameNum === 1 ? 'Left' : 'Right'} Frame - ${playerName}`;
+            
+            // Load URL in frame
+            frame.src = validUrl;
+        }
+        
+        // Event listeners for load buttons
+        loadBtn1.addEventListener('click', () => loadUrl(1, urlInput1.value));
+        loadBtn2.addEventListener('click', () => loadUrl(2, urlInput2.value));
+        
+        // Enter key support for URL inputs
+        urlInput1.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loadUrl(1, urlInput1.value);
+        });
+        
+        urlInput2.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loadUrl(2, urlInput2.value);
+        });
+        
+        // Event listeners for reload buttons
+        reloadBtn1.addEventListener('click', () => {
+            frame1.contentWindow.location.reload();
+        });
+        
+        reloadBtn2.addEventListener('click', () => {
+            frame2.contentWindow.location.reload();
+        });
+        
+        // Event listeners for fullscreen buttons
+        fullscreenBtn1.addEventListener('click', () => {
+            toggleFullscreen(frame1);
+        });
+        
+        fullscreenBtn2.addEventListener('click', () => {
+            toggleFullscreen(frame2);
+        });
+        
+        // Fullscreen toggle function
+        function toggleFullscreen(element) {
+            if (!document.fullscreenElement) {
+                if (element.requestFullscreen) {
+                    element.requestFullscreen();
+                } else if (element.mozRequestFullScreen) { /* Firefox */
+                    element.mozRequestFullScreen();
+                } else if (element.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+                    element.webkitRequestFullscreen();
+                } else if (element.msRequestFullscreen) { /* IE/Edge */
+                    element.msRequestFullscreen();
+                }
+                fullscreenBtn1.innerHTML = '<i class="fas fa-compress"></i>';
+                fullscreenBtn2.innerHTML = '<i class="fas fa-compress"></i>';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) { /* Firefox */
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) { /* Chrome, Safari & Opera */
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { /* IE/Edge */
+                    document.msExitFullscreen();
+                }
+                fullscreenBtn1.innerHTML = '<i class="fas fa-expand"></i>';
+                fullscreenBtn2.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        }
+        
+        // Exit fullscreen when pressing Escape
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                fullscreenBtn1.innerHTML = '<i class="fas fa-expand"></i>';
+                fullscreenBtn2.innerHTML = '<i class="fas fa-expand"></i>';
+            }
+        });
+        
+        // Swap sites function
+        swapBtn.addEventListener('click', () => {
+            const url1 = urlInput1.value;
+            const url2 = urlInput2.value;
+            
+            // Swap URLs
+            urlInput1.value = url2;
+            urlInput2.value = url1;
+            
+            // Reload frames with swapped URLs
+            loadUrl(1, url2);
+            loadUrl(2, url1);
+        });
+        
+        // Display warning if a site can't be loaded
+        frame1.addEventListener('load', () => {
+            try {
+                // Check if frame loaded successfully
+                const frameDoc = frame1.contentDocument || frame1.contentWindow.document;
+                // If we can access the document, it loaded successfully
+            } catch (error) {
+                // This will happen if the site blocks embedding via X-Frame-Options
+                title1.textContent = "Left Frame - Failed to load (Site may block embedding)";
+                console.log("Site may have X-Frame-Options set to deny embedding");
+            }
+        });
+        
+        frame2.addEventListener('load', () => {
+            try {
+                const frameDoc = frame2.contentDocument || frame2.contentWindow.document;
+            } catch (error) {
+                title2.textContent = "Right Frame - Failed to load (Site may block embedding)";
+                console.log("Site may have X-Frame-Options set to deny embedding");
+            }
+        });
+        
+        // Initialize with default URLs
+        loadUrl(1, urlInput1.value);
+        loadUrl(2, urlInput2.value);
+    </script>
+</body>
+</html>
